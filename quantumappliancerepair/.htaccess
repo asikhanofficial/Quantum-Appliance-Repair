@@ -1,0 +1,44 @@
+# Quantum Appliance Repair — Apache / Hostinger Clean URL & SEO Configuration
+Options -Indexes -MultiViews
+RewriteEngine On
+
+# Force HTTPS in production when available behind proxy/SSL
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?quantumappliancerepair\.homes$ [NC]
+RewriteRule ^ https://quantumappliancerepair.homes%{REQUEST_URI} [R=301,L]
+
+# Canonicalize www to apex domain
+RewriteCond %{HTTP_HOST} ^www\.quantumappliancerepair\.homes$ [NC]
+RewriteRule ^ https://quantumappliancerepair.homes%{REQUEST_URI} [R=301,L]
+
+# Redirect /index.html and nested */index.html to clean trailing-slash URLs
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Redirect explicit *.html requests to clean directory URLs when directory exists
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.+?)\.html$ /$1/ [R=301,L]
+
+# Enforce trailing slash on physical directories (avoid loops)
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [R=301,L]
+
+# Custom 404 Error Document
+ErrorDocument 404 /404.html
+
+# Compression & Browser Caching
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
